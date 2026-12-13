@@ -2,7 +2,7 @@
 
 **Date:** 13 December 2026
 
-Goal: build a SIEM at home, attack my own Windows VM later, and see what gets detected. This part is about getting the Wazuh server running. I also wrote down the mistakes I made.
+Goal: build a SIEM at home, attack my own Windows VM later, and see what gets detected. This part is about getting the Wazuh server running.
 
 ## Setup
 
@@ -31,16 +31,6 @@ certutil -hashfile "C:\Users\<me>\Downloads\wazuh-4.14.11.ova" SHA512
 
 Why: if even one bit of the file changes, the hash is completely different. If the hashes match, the file was not damaged during the download and nobody changed it. Attackers sometimes share fake versions of real software, so this check is important.
 
-### Mistake 1 - I hashed the wrong file
-
-The browser downloaded the checksum file instead of showing it. So I had `wazuh-4.14.11.ova.sha512` in my Downloads folder, and I ran `certutil` on that file, not on the OVA.
-
-How I noticed: the command finished at once. Hashing a file of a few GB takes minutes. Hashing a small text file takes no time.
-
-Fix: I opened the `.sha512` file in Notepad to see the correct value. Then I ran `certutil` on the real `.ova` file. The hashes matched.
-
-Note: the line in the file ends with `/tmp/wazuh-4.14.11-1.ova`. This is only the file name on Wazuh's server. Only the long hex string is important.
-
 ## Step 3 - Import into VirtualBox
 
 File → Import Appliance → choose the OVA. Before starting the VM, I changed:
@@ -55,12 +45,6 @@ The UTC setting keeps the clock correct. In a SOC, time is very important. If th
 
 The console user is `wazuh-user`.
 
-### Mistake 2 - Wrong username
-
-The first time, I typed `wazuh` as the username and got `Login incorrect`.
-
-This failed login is now in the server's logs, and Wazuh watches its own logs too. So the first security event in this lab came from me, during the setup.
-
 ## Step 5 - Find the IP address
 
 ```bash
@@ -69,11 +53,11 @@ ip a
 
 `lo` is the loopback interface, so I ignored it. On `eth0`, the `inet` line showed `192.168.1.103`. In Bridged mode, the router gives the VM an IP address like any other device at home. (Later I moved the lab to a Host-only network, see [02 - Network Isolation](network-isolation.md).)
 
-### Mistake 3 - Keyboard layout
+### Note - Keyboard layout
 
 The VM console uses a **US keyboard layout**, but my keyboard is **Turkish Q**. Most letters are in the same place, but not all. To type `i` I had to press `ı`, and `-` is on the `*` key.
 
-I tried to change the layout:
+Changing the layout with `loadkeys` doesn't work:
 
 ```bash
 sudo loadkeys trq
@@ -81,7 +65,7 @@ sudo loadkeys trq
 
 Result: `loadkeys: Unable to open file: trq: No such file or directory`. This small Linux system doesn't have keyboard layout files.
 
-**Solution:** I stopped using the VM console and connected with SSH from Windows Terminal. There, my keyboard and copy-paste work normally:
+**Solution:** connect with SSH from Windows Terminal. There, my keyboard and copy-paste work normally:
 
 ```powershell
 ssh wazuh-user@192.168.1.103
@@ -103,9 +87,7 @@ I only used letters and numbers, because special characters are on different key
 
 In the host browser: `https://192.168.1.103` → certificate warning → continue. Wazuh signs its own certificate, so the browser doesn't trust it. This is fine in a lab, but you should never ignore this warning on a real website.
 
-### Mistake 4 - System user is not the dashboard user
-
-I tried to log in to the dashboard with `wazuh-user` and my new password and got `Invalid username or password`.
+### Note - System user is not the dashboard user
 
 These are two different login systems:
 
@@ -127,7 +109,6 @@ These are two different login systems:
 ## What I learned
 
 - Check your downloads. It only takes two minutes.
-- If something finishes too fast, check if it really did what you wanted.
 - Different systems have different users. A login error can mean the wrong system, not the wrong password.
 - If a tool causes problems, try another way. SSH fixed the keyboard problem, and it is how servers are managed in real work.
 

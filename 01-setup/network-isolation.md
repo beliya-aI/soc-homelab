@@ -41,31 +41,6 @@ This adapter is a virtual network card on my Windows host. The host joins the cl
 
 Wazuh VM → Settings → Network → Adapter 1 → Attached to: **Host-only Adapter** → VirtualBox Host-Only Ethernet Adapter.
 
-### Mistake 5 - Commands on the wrong machine
-
-After `sudo poweroff`, the SSH connection closed (`Connection reset`), and I was back in Windows PowerShell. I didn't notice and typed:
-
-```powershell
-ip a
-```
-
-Result: `The term 'ip' is not recognized`. `ip a` is a Linux command. The Windows version is `ipconfig`.
-
-Then I tried to connect to the old IP:
-
-```powershell
-ssh wazuh-user@192.168.1.103
-```
-
-Result: `Connection timed out`. This was correct: the VM was off, and after the change it is not on my home network anymore.
-
-What I learned: check the prompt before typing a command.
-
-- `PS C:\...>` → Windows
-- `[wazuh-user@wazuh-server ~]$` → Linux VM
-
-Also, I had opened the terminal as Administrator. SSH doesn't need admin rights. Using higher rights than needed is a bad habit, so I use a normal terminal now.
-
 ## Step 4 - Find the new IP
 
 I didn't know the new IP, so I couldn't use SSH yet. I logged in from the VirtualBox console window and ran:
