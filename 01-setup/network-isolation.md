@@ -69,10 +69,31 @@ SSH asked to confirm the fingerprint again. The machine is the same, but SSH sav
 
 Dashboard: `https://192.168.56.101`
 
+## Step 7 - Change the dashboard password
+
+Before adding a second VM to this network, the dashboard should not use the default password anymore.
+
+### Note - The admin user is reserved
+
+The dashboard has a "Reset password" screen, but it doesn't work for `admin`. The error is `Resource 'admin' is reserved`. The security plugin protects system users, so they can only be changed on the server. This makes sense: other Wazuh parts also use the `admin` user to talk to each other. If only the dashboard changed it, those parts would stop working.
+
+The correct way is the Wazuh password tool, from SSH:
+
+```bash
+sudo bash /usr/share/wazuh-indexer/plugins/opensearch-security/tools/wazuh-passwords-tool.sh -u admin -p '<NEW_PASSWORD>'
+```
+
+- Password rules: 8-64 characters, uppercase, lowercase, a number and one of `.*+?-`
+- Single quotes stop the shell from reading `*` or `?` as wildcards
+- The tool updates the password everywhere it is used, and restarts the services
+
+While the services restart, the dashboard shows `Wazuh dashboard server is not ready yet`. After that, my normal browser window showed `500 Internal Server Error`. The reason was the old session cookie: the browser was still sending a session made with the old password. A private window worked, and clearing the cookies for the site fixed the normal window.
+
 ## Result
 
 - Wazuh is only reachable from my host and the lab network.
 - My home network cannot see the lab.
 - The lab cannot reach the internet.
+- No default passwords are left on the server.
 
 **Next:** Windows target VM → Sysmon → Wazuh agent.
