@@ -21,7 +21,7 @@ Host (Windows, 16 GB RAM)
 | # | Part | Status |
 |---|---|---|
 | 01 | [Wazuh server setup](01-setup/wazuh-server.md) | Done |
-| 02 | Network isolation (Host-only) | Planned |
+| 02 | [Network isolation (Host-only)](01-setup/network-isolation.md) | Done |
 | 03 | Windows VM + Sysmon + agent | Planned |
 | 04 | First Atomic Red Team test → alert → analysis | Planned |
 | 05 | My own Sigma rules | Planned |

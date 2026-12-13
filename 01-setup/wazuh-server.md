@@ -67,7 +67,7 @@ This failed login is now in the server's logs, and Wazuh watches its own logs to
 ip a
 ```
 
-`lo` is the loopback interface, so I ignored it. On `eth0`, the `inet` line showed `192.168.1.103`. In Bridged mode, the router gives the VM an IP address like any other device at home.
+`lo` is the loopback interface, so I ignored it. On `eth0`, the `inet` line showed `192.168.1.103`. In Bridged mode, the router gives the VM an IP address like any other device at home. (Later I moved the lab to a Host-only network, see [02 - Network Isolation](network-isolation.md).)
 
 ### Mistake 3 - Keyboard layout
 
